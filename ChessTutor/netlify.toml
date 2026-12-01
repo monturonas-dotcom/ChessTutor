@@ -1,0 +1,68 @@
+# Netlify: статический фронтенд + Netlify Functions (бесплатно).
+# Документация: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "npm install"
+
+# Node для Functions
+[functions]
+  node_bundler = "esbuild"
+  # включаем в бандл функций ТОЛЬКО лёгкую однопоточную сборку Stockfish,
+  # которую мы реально используем ('lite-single'), чтобы не тащить ~94 МБ full-версию.
+  # иначе require('stockfish')('lite-single') не найдёт .wasm/.js на проде.
+  included_files = [
+    "node_modules/stockfish/bin/stockfish-19-lite-single.js",
+    "node_modules/stockfish/bin/stockfish-19-lite-single.wasm",
+    "node_modules/stockfish/index.js",
+    "node_modules/stockfish/scripts/findEngine.js",
+    "src/**/*"
+  ]
+  # функция analyze делает много вызовов движка; на бесплатном плане таймаут ~10с
+  # (если длинные партии не укладываются — снизь ANALYSIS_DEPTH, см. README)
+
+# --- маршрутизация API на функции ---
+[[redirects]]
+  from = "/api/analyze"
+  to = "/.netlify/functions/analyze"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/import/chesscom"
+  to = "/.netlify/functions/import-chesscom"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/openings"
+  to = "/.netlify/functions/openings"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200
+  force = true
+
+# SPA fallback (наш фронтенд одностраничный); ставим последним
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# заголовки безопасности/кэша
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer-when-downgrade"
+
+[[headers]]
+  for = "/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
+    Cache-Control = "public, max-age=31536000, immutable"

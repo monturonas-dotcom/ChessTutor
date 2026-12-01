@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessTutor — бесплатный AI-учитель по шахматам</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>♟ ChessTutor</h1>
+    <p class="subtitle">Бесплатный AI-учитель по шахматам: разбор партий с Chess.com, поиск ошибок, дебюты, гамбиты и личная программа обучения.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="analyze">Анализ партий</button>
+    <button class="tab" data-tab="openings">Дебюты и гамбиты</button>
+    <button class="tab" data-tab="plan">Моя программа</button>
+  </nav>
+
+  <main>
+    <!-- ===================== АНАЛИЗ ===================== -->
+    <section id="tab-analyze" class="tabpanel active">
+      <div class="grid2">
+        <!-- Ввод -->
+        <div class="card">
+          <h2>1. Загрузить партию</h2>
+
+          <div class="mode">
+            <label><input type="radio" name="mode" value="chesscom" checked /> С Chess.com</label>
+            <label><input type="radio" name="mode" value="pgn" /> Вставить PGN</label>
+          </div>
+
+          <div id="mode-chesscom">
+            <label class="fld">Ник на Chess.com
+              <input type="text" id="username" placeholder="например, hikaru" />
+            </label>
+            <label class="fld">Формат
+              <select id="timeClass">
+                <option value="">любой</option>
+                <option value="rapid">рапид</option>
+                <option value="blitz">блиц</option>
+                <option value="bullet">буллит</option>
+                <option value="daily">daily</option>
+              </select>
+            </label>
+            <button id="loadGames" class="btn">Загрузить мои партии</button>
+            <div id="gamesList" class="games"></div>
+          </div>
+
+          <div id="mode-pgn" hidden>
+            <label class="fld">PGN партии
+              <textarea id="pgn" rows="8" placeholder="1. e4 e5 2. Nf3 Nc6 ..."></textarea>
+            </label>
+            <button id="analyzePgn" class="btn">Проанализировать</button>
+          </div>
+
+          <label class="fld">Мой ник (для пометки моих ходов и программы обучения)
+            <input type="text" id="myname" placeholder="если отличается от ника выше" />
+          </label>
+          <label class="fld">Глубина анализа
+            <select id="depth">
+              <option value="12">12 (быстро)</option>
+              <option value="14" selected>14 (норма)</option>
+              <option value="18">18 (точнее, медленнее)</option>
+            </select>
+          </label>
+
+          <p id="status" class="status"></p>
+        </div>
+
+        <!-- Доска -->
+        <div class="card">
+          <h2>Доска</h2>
+          <div id="board" class="board"></div>
+          <div id="evalbar" class="evalbar"><span id="evalText">—</span></div>
+          <div id="moveInfo" class="moveinfo">Выбери партию и нажми «Проанализировать».</div>
+        </div>
+      </div>
+
+      <!-- Результат -->
+      <div id="result" hidden>
+        <div class="card">
+          <h2>Итоги партии</h2>
+          <div id="summary" class="summary"></div>
+          <div class="accuracy" id="accuracy"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Ходы и ошибки</h2>
+            <div class="filters">
+              <button class="fbtn active" data-filter="all">Все</button>
+              <button class="fbtn" data-filter="mine">Мои</button>
+              <button class="fbtn" data-filter="errors">Только ошибки</button>
+            </div>
+            <div id="movelist" class="movelist"></div>
+          </div>
+          <div class="card">
+            <h2>Разбор хода</h2>
+            <div id="explain" class="explain">Нажми на ход в списке слева.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ДЕБЮТЫ ===================== -->
+    <section id="tab-openings" class="tabpanel">
+      <div class="card">
+        <h2>Дебюты и гамбиты</h2>
+        <div class="filters">
+          <button class="obtn active" data-okind="all">Все</button>
+          <button class="obtn" data-okind="opening">Дебюты</button>
+          <button class="obtn" data-okind="gambit">Гамбиты</button>
+        </div>
+        <div id="openings" class="openings"></div>
+      </div>
+
+      <div class="card" id="trainerCard" hidden>
+        <h2>Простой тренажёр</h2>
+        <p id="trainerTitle" class="muted"></p>
+        <div id="trainerProgress" class="trainerProgress"></div>
+        <p id="trainerAsk" class="trainerAsk"></p>
+        <input type="text" id="trainerInput" placeholder="введи ход (например, Nf3 или Кf3)" />
+        <button id="trainerCheck" class="btn">Проверить</button>
+        <button id="trainerHint" class="btn ghost">Подсказка</button>
+        <button id="trainerReset" class="btn ghost">Начать заново</button>
+        <p id="trainerFeedback" class="feedback"></p>
+      </div>
+    </section>
+
+    <!-- ===================== ПРОГРАММА ===================== -->
+    <section id="tab-plan" class="tabpanel">
+      <div class="card">
+        <h2>Твоя личная программа обучения</h2>
+        <p class="muted">Сначала проанализируй партию (указав свой ник). Программа формируется из твоих реальных ошибок.</p>
+        <div id="planContent">Пока нет данных. Перейди в «Анализ партий», загрузи партию и укажи свой ник.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Движок: Stockfish (open source). Импорт: публичный Chess.com API. Объяснения генерируются автоматически — проверяй по доске.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
